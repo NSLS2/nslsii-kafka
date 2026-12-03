@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from ..consumer import prefect_consumer
-from ..consumer.prefect_consumer import configure_logger, get_arg_parser
+from ..consumer.prefect_consumer import EndstationFilter, configure_logger, get_arg_parser
 
 
 def test_arg_parser():
@@ -85,3 +85,20 @@ def test_configure_logger_with_loki_url(monkeypatch, loki_host, expected_host):
     finally:
         logger.handlers[:] = original_handlers
         logger.setLevel(original_level)
+
+
+def test_endstation_filter():
+    "Test that EndstationFilter attaches endstation to log records"
+    log_filter = EndstationFilter("test-endstation")
+    record = logging.LogRecord(
+        name=prefect_consumer.__name__,
+        level=logging.INFO,
+        pathname=__file__,
+        lineno=1,
+        msg="test message",
+        args=(),
+        exc_info=None,
+    )
+
+    assert log_filter.filter(record) is True
+    assert record.endstation == "test-endstation"

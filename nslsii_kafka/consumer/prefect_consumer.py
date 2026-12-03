@@ -37,6 +37,16 @@ def parse_bluesky_kafka_config_file(config_file_path):
     return bootstrap_servers, security_config
 
 
+class EndstationFilter(logging.Filter):
+    def __init__(self, endstation):
+        super().__init__()
+        self.endstation = endstation
+
+    def filter(self, record):
+        record.endstation = self.endstation
+        return True
+
+
 def configure_logger():
     logger = logging.getLogger(__name__)
     logger.setLevel(logging.INFO)
@@ -64,6 +74,7 @@ def configure_logger():
 def message_to_workflow():
     args = get_arg_parser().parse_args()
     logger = configure_logger()
+    logger.addFilter(EndstationFilter(args.endstation))
 
     bootstrap_servers, security_config = parse_bluesky_kafka_config_file(config_file_path=args.kafka_config_file)
     print(f"bootstrap_servers:\n{pformat(bootstrap_servers)}")
