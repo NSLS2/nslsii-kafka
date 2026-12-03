@@ -47,7 +47,7 @@ def configure_logger():
             url=loki_url,
             labels={
                 "service_name": "bluesky-prefect2-kafka-consumer",
-                "deployment_environment_name": os.environ["LOKI_ENVIRONMENT"],
+                "deployment_environment_name": os.environ.get("LOKI_ENVIRONMENT", "production"),
                 "host": os.environ.get("LOKI_HOST", socket.getfqdn()),
             },
             additional_headers={
