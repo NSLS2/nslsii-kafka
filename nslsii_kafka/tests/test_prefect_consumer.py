@@ -29,7 +29,7 @@ def test_configure_logger_without_loki_secret(monkeypatch):
     logger.handlers.clear()
     logger.setLevel(logging.NOTSET)
     try:
-        configured_logger = configure_logger("test-endstation")
+        configured_logger = configure_logger()
         assert configured_logger is logger
         assert configured_logger.getEffectiveLevel() == logging.INFO
         assert len(configured_logger.handlers) == 1
@@ -53,14 +53,14 @@ def test_configure_logger_with_loki_secret(monkeypatch):
     logger.handlers.clear()
     logger.setLevel(logging.NOTSET)
     try:
-        configured_logger = configure_logger("test-endstation")
+        configured_logger = configure_logger()
         assert configured_logger is logger
         assert configured_logger.getEffectiveLevel() == logging.INFO
         assert configured_logger.handlers == [fake_handler]
         mock_loki_handler.assert_called_once()
         _, kwargs = mock_loki_handler.call_args
         assert kwargs["labels"] == {
-            "service_name": "bluesky-prefect2-kafka-consumer-test-endstation",
+            "service_name": "bluesky-prefect2-kafka-consumer",
             "deployment_environment_name": "production",
             "host": socket.gethostname(),
         }
