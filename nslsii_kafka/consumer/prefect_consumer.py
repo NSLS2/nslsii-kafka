@@ -37,7 +37,7 @@ def parse_bluesky_kafka_config_file(config_file_path):
     return bootstrap_servers, security_config
 
 
-def configure_logger():
+def configure_logger(endstation):
     logger = logging.getLogger(__name__)
     logger.setLevel(logging.INFO)
 
@@ -45,7 +45,11 @@ def configure_logger():
     if loki_push_secret:
         handler = LokiLoggerHandler(
             url="https://loki-push-applications.nsls2.bnl.gov/loki/api/v1/push",
-            labels={"job": "prefect_consumer", "host": socket.gethostname()},
+            labels={
+                "service_name": f"bluesky-prefect2-kafka-consumer-{endstation}",
+                "deployment_environment_name": "production",
+                "host": socket.gethostname(),
+            },
             label_keys=["level"],
             additional_headers={
                 "loki-push-secret": loki_push_secret,
@@ -60,7 +64,7 @@ def configure_logger():
 
 def message_to_workflow():
     args = get_arg_parser().parse_args()
-    logger = configure_logger()
+    logger = configure_logger(args.endstation)
 
     bootstrap_servers, security_config = parse_bluesky_kafka_config_file(config_file_path=args.kafka_config_file)
     print(f"bootstrap_servers:\n{pformat(bootstrap_servers)}")
