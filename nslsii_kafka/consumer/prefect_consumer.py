@@ -41,17 +41,17 @@ def configure_logger():
     logger = logging.getLogger(__name__)
     logger.setLevel(logging.INFO)
 
-    loki_push_secret = os.environ.get("LOKI_PUSH_SECRET")
-    if loki_push_secret:
+    loki_url = os.environ.get("LOKI_URL", "")
+    if loki_url:
         handler = LokiLoggerHandler(
-            url="https://loki-push-applications.nsls2.bnl.gov/loki/api/v1/push",
+            url=loki_url,
             labels={
                 "service_name": "bluesky-prefect2-kafka-consumer",
-                "deployment_environment_name": "production",
-                "host": socket.gethostname(),
+                "deployment_environment_name": os.environ["LOKI_ENVIRONMENT"],
+                "host": os.environ.get("LOKI_HOST", socket.getfqdn()),
             },
             additional_headers={
-                "loki-push-secret": loki_push_secret,
+                "loki-push-secret": os.environ["LOKI_PUSH_SECRET"],
             },
         )
     else:
