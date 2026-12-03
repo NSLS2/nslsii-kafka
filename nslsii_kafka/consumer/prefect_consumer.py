@@ -52,7 +52,8 @@ def configure_logger():
     logger.setLevel(logging.INFO)
 
     loki_url = os.environ.get("LOKI_URL", "")
-    if loki_url:
+    loki_push_secret = os.environ.get("LOKI_PUSH_SECRET", "")
+    if loki_url and loki_push_secret:
         handler = LokiLoggerHandler(
             url=loki_url,
             labels={
@@ -61,7 +62,7 @@ def configure_logger():
                 "host": os.environ.get("LOKI_HOST", socket.getfqdn()),
             },
             additional_headers={
-                "loki-push-secret": os.environ["LOKI_PUSH_SECRET"],
+                "loki-push-secret": loki_push_secret,
             },
         )
     else:
