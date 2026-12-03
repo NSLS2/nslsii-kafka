@@ -1,4 +1,5 @@
 import logging
+import socket
 from unittest.mock import MagicMock
 
 from ..consumer import prefect_consumer
@@ -28,7 +29,7 @@ def test_configure_logger_without_loki_secret(monkeypatch):
     logger.handlers.clear()
     logger.setLevel(logging.NOTSET)
     try:
-        configured_logger = configure_logger()
+        configured_logger = configure_logger("test-endstation")
         assert configured_logger is logger
         assert configured_logger.getEffectiveLevel() == logging.INFO
         assert len(configured_logger.handlers) == 1
@@ -52,12 +53,17 @@ def test_configure_logger_with_loki_secret(monkeypatch):
     logger.handlers.clear()
     logger.setLevel(logging.NOTSET)
     try:
-        configured_logger = configure_logger()
+        configured_logger = configure_logger("test-endstation")
         assert configured_logger is logger
         assert configured_logger.getEffectiveLevel() == logging.INFO
         assert configured_logger.handlers == [fake_handler]
         mock_loki_handler.assert_called_once()
         _, kwargs = mock_loki_handler.call_args
+        assert kwargs["labels"] == {
+            "service_name": "bluesky-prefect2-kafka-consumer-test-endstation",
+            "deployment_environment_name": "production",
+            "host": socket.gethostname(),
+        }
         assert kwargs["additional_headers"] == {"loki-push-secret": "test-secret"}
     finally:
         logger.handlers[:] = original_handlers
